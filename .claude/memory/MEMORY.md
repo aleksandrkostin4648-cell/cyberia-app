@@ -1,0 +1,2 @@
+﻿- [Project Context](project_context.md) — стек, архитектура, текущее состояние
+- [User Preferences](user_preferences.md) — предпочтения по коду, стилю, подходам

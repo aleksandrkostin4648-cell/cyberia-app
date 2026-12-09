@@ -1,0 +1,171 @@
+// services/api.ts - API service with mock implementation
+import { storeApi } from './store';
+
+export interface Todo {
+  id: string;
+  text: string;
+  completed: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ApiResponse<T> {
+  data: T;
+  success: boolean;
+  error?: string;
+}
+
+// Mock delay for realistic simulation
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Generate unique ID
+const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+// Storage key
+const TODOS_KEY = 'todos';
+
+// Initialize with sample data if empty
+function initializeTodos() {
+  const existing = storeApi.get<Todo[]>(TODOS_KEY);
+  if (!existing || existing.length === 0) {
+    const sampleTodos: Todo[] = [
+      {
+        id: generateId(),
+        text: 'Learn CYBERIA autonomous development',
+        completed: true,
+        createdAt: Date.now() - 86400000,
+        updatedAt: Date.now() - 86400000,
+      },
+      {
+        id: generateId(),
+        text: 'Build a complete app with tests',
+        completed: false,
+        createdAt: Date.now() - 43200000,
+        updatedAt: Date.now() - 43200000,
+      },
+      {
+        id: generateId(),
+        text: 'Deploy to production',
+        completed: false,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      },
+    ];
+    storeApi.set(TODOS_KEY, sampleTodos);
+  }
+}
+
+// Initialize on load
+if (typeof window !== 'undefined') {
+  initializeTodos();
+}
+
+export const api = {
+  // Get all todos
+  async getTodos(): Promise<Todo[]> {
+    await delay(100); // Simulate network
+    return storeApi.get<Todo[]>(TODOS_KEY) || [];
+  },
+
+  // Create a new todo
+  async createTodo(text: string): Promise<Todo> {
+    await delay(200); // Simulate network
+
+    const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
+    const newTodo: Todo = {
+      id: generateId(),
+      text,
+      completed: false,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    storeApi.set(TODOS_KEY, [...todos, newTodo]);
+    return newTodo;
+  },
+
+  // Update a todo
+  async updateTodo(id: string, updates: Partial<Pick<Todo, 'text' | 'completed'>>): Promise<Todo> {
+    await delay(150); // Simulate network
+
+    const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
+    const index = todos.findIndex(t => t.id === id);
+
+    if (index === -1) {
+      throw new Error('Todo not found');
+    }
+
+    const updated: Todo = {
+      ...todos[index],
+      ...updates,
+      updatedAt: Date.now(),
+    };
+
+    const newTodos = [...todos];
+    newTodos[index] = updated;
+    storeApi.set(TODOS_KEY, newTodos);
+
+    return updated;
+  },
+
+  // Delete a todo
+  async deleteTodo(id: string): Promise<void> {
+    await delay(100); // Simulate network
+
+    const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
+    const filtered = todos.filter(t => t.id !== id);
+    storeApi.set(TODOS_KEY, filtered);
+  },
+
+  // Clear completed todos
+  async clearCompleted(): Promise<number> {
+    await delay(100);
+
+    const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
+    const initialLength = todos.length;
+    const filtered = todos.filter(t => !t.completed);
+    storeApi.set(TODOS_KEY, filtered);
+
+    return initialLength - filtered.length;
+  },
+
+  // Health check
+  async health(): Promise<{ status: string; timestamp: number }> {
+    await delay(50);
+    return { status: 'ok', timestamp: Date.now() };
+  },
+};
+
+// Export for testing - allows swapping with real API
+export const createApiClient = (baseUrl: string = '') => {
+  const request = async <T>(endpoint: string, options: RequestInit = {}): Promise<T> => {
+    const url = `${baseUrl}${endpoint}`;
+    const response = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      ...options,
+    });
+
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status}`);
+    }
+
+    return response.json();
+  };
+
+  return {
+    getTodos: () => request<Todo[]>('/todos'),
+    createTodo: (text: string) => request<Todo>('/todos', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+    updateTodo: (id: string, updates: Partial<Todo>) => request<Todo>(`/todos/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    }),
+    deleteTodo: (id: string) => request<void>(`/todos/${id}`, { method: 'DELETE' }),
+    health: () => request<{ status: string }>('/health'),
+  };
+};
