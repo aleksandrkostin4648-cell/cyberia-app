@@ -1,5 +1,5 @@
-import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
 
 test.describe('CYBERIA App - Accessibility Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -111,8 +111,8 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
       .analyze();
 
     // Check for specific aria violations
-    const ariaViolations = accessibilityScanResults.violations.filter(v =>
-      v.id.includes('aria') || v.id.includes('label')
+    const ariaViolations = accessibilityScanResults.violations.filter(
+      v => v.id.includes('aria') || v.id.includes('label')
     );
     expect(ariaViolations).toEqual([]);
   });
@@ -122,8 +122,8 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
       .withTags(['cat.color'])
       .analyze();
 
-    const contrastViolations = accessibilityScanResults.violations.filter(v =>
-      v.id === 'color-contrast'
+    const contrastViolations = accessibilityScanResults.violations.filter(
+      v => v.id === 'color-contrast'
     );
     expect(contrastViolations).toEqual([]);
   });
@@ -144,8 +144,8 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
       .withTags(['cat.aria'])
       .analyze();
 
-    const landmarkViolations = accessibilityScanResults.violations.filter(v =>
-      v.id === 'landmark-one-main' || v.id === 'region'
+    const landmarkViolations = accessibilityScanResults.violations.filter(
+      v => v.id === 'landmark-one-main' || v.id === 'region'
     );
     expect(landmarkViolations).toEqual([]);
   });

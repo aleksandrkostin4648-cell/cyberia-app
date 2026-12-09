@@ -1,11 +1,8 @@
 // app.ts - Main application component
-import { Component, render } from './utils/dom';
-import { Card } from './components/Card';
-import { Input } from './components/Input';
-import { Modal } from './components/Modal';
 import { Toast } from './components/Toast';
-import { storeApi } from './services/store';
 import { api, type Todo } from './services/api';
+import { storeApi } from './services/store';
+import { Component, render } from './utils/dom';
 
 interface AppState {
   count: number;
@@ -50,7 +47,7 @@ class AppComponent extends Component<AppState> {
     try {
       const todos = await api.getTodos();
       this.setState({ todos });
-    } catch (error) {
+    } catch (_) {
       this.showToast('Failed to load todos', 'error');
     }
   }
@@ -94,7 +91,9 @@ class AppComponent extends Component<AppState> {
   };
 
   addTodo = async (text: string) => {
-    if (!text.trim()) return;
+    if (!text.trim()) {
+      return;
+    }
 
     try {
       const newTodo = await api.createTodo(text);
@@ -102,7 +101,7 @@ class AppComponent extends Component<AppState> {
       this.closeModal();
       this.showToast('Todo added!', 'success');
       this.persistState();
-    } catch (error) {
+    } catch (_error) {
       this.showToast('Failed to add todo', 'error');
     }
   };
@@ -110,18 +109,22 @@ class AppComponent extends Component<AppState> {
   toggleTodo = async (e: Event) => {
     const target = e.target as HTMLInputElement;
     const id = target.getAttribute('data-todo-id');
-    if (!id) return;
+    if (!id) {
+      return;
+    }
 
     const todo = this.state.todos.find(t => t.id === id);
-    if (!todo) return;
+    if (!todo) {
+      return;
+    }
 
     try {
       const updated = await api.updateTodo(id, { completed: !todo.completed });
       this.setState({
-        todos: this.state.todos.map(t => t.id === id ? updated : t)
+        todos: this.state.todos.map(t => (t.id === id ? updated : t)),
       });
       this.persistState();
-    } catch (error) {
+    } catch (_error) {
       this.showToast('Failed to update todo', 'error');
     }
   };
@@ -129,18 +132,22 @@ class AppComponent extends Component<AppState> {
   deleteTodo = async (e: Event) => {
     const target = e.target as HTMLElement;
     const button = target.closest('button[data-todo-id]') as HTMLButtonElement;
-    if (!button) return;
+    if (!button) {
+      return;
+    }
     const id = button.getAttribute('data-todo-id');
-    if (!id) return;
+    if (!id) {
+      return;
+    }
 
     try {
       await api.deleteTodo(id);
       this.setState({
-        todos: this.state.todos.filter(t => t.id !== id)
+        todos: this.state.todos.filter(t => t.id !== id),
       });
       this.showToast('Todo deleted', 'success');
       this.persistState();
-    } catch (error) {
+    } catch (_) {
       this.showToast('Failed to delete todo', 'error');
     }
   };
@@ -210,11 +217,15 @@ class AppComponent extends Component<AppState> {
                 data-input="handleNameChange"
                 aria-label="Your name"
               />
-              ${this.state.name ? `
+              ${
+                this.state.name
+                  ? `
                 <p class="mt-md text-center" style="color: var(--color-primary);">
                   Hello, <strong>${this.escapeHtml(this.state.name)}</strong>! 👋
                 </p>
-              ` : ''}
+              `
+                  : ''
+              }
             </div>
           </section>
 
@@ -224,13 +235,18 @@ class AppComponent extends Component<AppState> {
               <h2 class="text-lg font-semibold">Todos (${this.state.todos.filter(t => !t.completed).length} pending)</h2>
             </div>
 
-            ${this.state.todos.length === 0 ? `
+            ${
+              this.state.todos.length === 0
+                ? `
               <div class="card p-xl text-center text-muted" style="background: var(--color-bg-elevated); border-radius: var(--radius-lg); border: 1px solid var(--color-border);">
                 No todos yet. Click "Add Todo" to create one!
               </div>
-            ` : `
+            `
+                : `
               <ul class="space-sm" role="list">
-                ${this.state.todos.map(todo => `
+                ${this.state.todos
+                  .map(
+                    todo => `
                   <li class="card flex items-center justify-between gap-md p-md transition-fast"
                       style="background: var(--color-bg-elevated); border-radius: var(--radius-md); border: 1px solid var(--color-border);"
                       data-testid="todo-${todo.id}">
@@ -254,14 +270,19 @@ class AppComponent extends Component<AppState> {
                       🗑️
                     </button>
                   </li>
-                `).join('')}
+                `
+                  )
+                  .join('')}
               </ul>
-            `}
+            `
+            }
           </section>
         </main>
 
         <!-- Modal -->
-        ${this.state.isModalOpen ? `
+        ${
+          this.state.isModalOpen
+            ? `
           <div class="modal-overlay" data-action="closeModal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-content">
               <header class="modal-header">
@@ -286,7 +307,9 @@ class AppComponent extends Component<AppState> {
               </div>
             </div>
           </div>
-        ` : ''}
+        `
+            : ''
+        }
 
         <!-- Footer -->
         <footer class="p-md text-center text-muted text-sm border-t" style="border-color: var(--color-border);">

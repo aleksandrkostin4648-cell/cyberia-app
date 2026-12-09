@@ -16,10 +16,12 @@ export class Modal extends Component<ModalProps> {
   }
 
   render() {
-    const { isOpen, title = '', children = '', dataAction = '', ...props } = this.props;
+    const { isOpen, title = '', children = '', dataAction = '' } = this.props;
     this.state.isOpen = isOpen;
 
-    if (!this.state.isOpen) return '';
+    if (!this.state.isOpen) {
+      return '';
+    }
 
     return `
       <div class="modal-overlay" ${dataAction ? `data-action="${dataAction}"` : ''} role="dialog" aria-modal="true" aria-labelledby="modal-title">

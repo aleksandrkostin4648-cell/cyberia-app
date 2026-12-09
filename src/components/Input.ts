@@ -23,7 +23,16 @@ export class Input extends Component<InputProps> {
   }
 
   render() {
-    const { type = 'text', placeholder = '', disabled = false, required = false, autoFocus = false, name = '', dataAction = '', ...props } = this.props;
+    const {
+      type = 'text',
+      placeholder = '',
+      disabled = false,
+      required = false,
+      autoFocus = false,
+      name = '',
+      dataAction = '',
+      ...props
+    } = this.props;
 
     return `
       <input

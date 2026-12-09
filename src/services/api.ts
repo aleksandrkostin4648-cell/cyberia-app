@@ -157,14 +157,16 @@ export const createApiClient = (baseUrl: string = '') => {
 
   return {
     getTodos: () => request<Todo[]>('/todos'),
-    createTodo: (text: string) => request<Todo>('/todos', {
-      method: 'POST',
-      body: JSON.stringify({ text }),
-    }),
-    updateTodo: (id: string, updates: Partial<Todo>) => request<Todo>(`/todos/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(updates),
-    }),
+    createTodo: (text: string) =>
+      request<Todo>('/todos', {
+        method: 'POST',
+        body: JSON.stringify({ text }),
+      }),
+    updateTodo: (id: string, updates: Partial<Todo>) =>
+      request<Todo>(`/todos/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates),
+      }),
     deleteTodo: (id: string) => request<void>(`/todos/${id}`, { method: 'DELETE' }),
     health: () => request<{ status: string }>('/health'),
   };

@@ -23,7 +23,18 @@ export class Button extends Component<ButtonProps> {
   };
 
   render() {
-    const { variant = 'primary', size = 'md', disabled = false, type = 'button', children = '', dataAction = '', dataTodoId = '', dataToastMessage = '', dataToastType = '', ...props } = this.props;
+    const {
+      variant = 'primary',
+      size = 'md',
+      disabled = false,
+      type = 'button',
+      children = '',
+      dataAction = '',
+      dataTodoId = '',
+      dataToastMessage = '',
+      dataToastType = '',
+      ...props
+    } = this.props;
     const className = `btn btn--${variant} btn--${size} ${disabled ? 'btn--disabled' : ''}`;
 
     const attrs: string[] = [

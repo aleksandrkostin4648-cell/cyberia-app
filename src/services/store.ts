@@ -2,17 +2,17 @@
 type Listener<T> = (value: T) => void;
 
 interface StoreEntry<T> {
-  value: T;
+  value: T | null;
   listeners: Set<Listener<T>>;
 }
 
-const storeMap = new Map<string, StoreEntry<any>>();
+const storeMap = new Map<string, StoreEntry<unknown>>();
 
 function getEntry<T>(key: string): StoreEntry<T> {
   if (!storeMap.has(key)) {
-    storeMap.set(key, { value: null as any, listeners: new Set() });
+    storeMap.set(key, { value: null, listeners: new Set() } as StoreEntry<T>);
   }
-  return storeMap.get(key)!;
+  return storeMap.get(key)! as StoreEntry<T>;
 }
 
 export const storeApi = {
@@ -71,7 +71,9 @@ export const storeApi = {
   // Helper for partial updates
   update<T extends object>(key: string, partial: Partial<T>): T | null {
     const current = storeApi.get<T>(key);
-    if (!current) return null;
+    if (!current) {
+      return null;
+    }
     const updated = { ...current, ...partial };
     storeApi.set(key, updated);
     return updated;

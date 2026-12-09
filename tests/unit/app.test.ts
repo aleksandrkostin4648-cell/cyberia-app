@@ -1,14 +1,23 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { storeApi } from '@/services/store';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { api } from '@/services/api';
+import { storeApi } from '@/services/store';
 
 // Mock localStorage
 const mockLocalStorage = {
   store: {} as Record<string, string>,
-  getItem(key: string) { return this.store[key] || null; },
-  setItem(key: string, value: string) { this.store[key] = value; },
-  removeItem(key: string) { delete this.store[key]; },
-  clear() { this.store = {}; },
+  getItem(key: string) {
+    return this.store[key] || null;
+  },
+  setItem(key: string, value: string) {
+    this.store[key] = value;
+  },
+  removeItem(key: string) {
+    delete this.store[key];
+  },
+  clear() {
+    this.store = {};
+  },
 };
 
 Object.defineProperty(global, 'localStorage', { value: mockLocalStorage, writable: true });

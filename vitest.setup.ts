@@ -1,6 +1,6 @@
 // vitest.setup.ts - Global test setup
-import { vi } from 'vitest';
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 
 // Mock console methods to reduce noise in tests
 global.console = {
@@ -35,7 +35,7 @@ expect.extend({
 
 declare global {
   namespace Vi {
-    interface JestMatchers<T> {
+    interface JestMatchers {
       toBeWithinRange(floor: number, ceiling: number): Vi.JestCustomMatcherResult;
     }
   }

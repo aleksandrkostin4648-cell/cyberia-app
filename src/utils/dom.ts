@@ -27,7 +27,9 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
   protected init?(): void;
 
   private update() {
-    if (!this.element) return;
+    if (!this.element) {
+      return;
+    }
     const newHtml = this.render();
     if (typeof newHtml === 'string') {
       this.element.innerHTML = newHtml;
@@ -63,7 +65,7 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
 
     // Bind click events from data-action attributes
     const clickElements = root.querySelectorAll('[data-action]');
-    clickElements.forEach((el, index) => {
+    clickElements.forEach(el => {
       const action = el.getAttribute('data-action');
       const eventType = el.getAttribute('data-event') || 'click';
 
@@ -76,13 +78,13 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
           this.boundHandlers.set(handlerKey, handler);
         }
         el.addEventListener(eventType, handler);
-        this.eventListeners.set(`${eventType}::${action}::${this.getSelector(el, index)}`, handler);
+        this.eventListeners.set(`${eventType}::${action}::${this.getSelector(el)}`, handler);
       }
     });
 
     // Bind form submit handlers
     const forms = root.querySelectorAll('[data-submit]');
-    forms.forEach((form, index) => {
+    forms.forEach(form => {
       const submitAction = form.getAttribute('data-submit');
       if (submitAction && typeof this[submitAction] === 'function') {
         const handlerKey = `submit:${submitAction}`;
@@ -95,13 +97,13 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
           this.boundHandlers.set(handlerKey, handler);
         }
         form.addEventListener('submit', handler);
-        this.eventListeners.set(`submit::${submitAction}::${this.getSelector(form, index)}`, handler);
+        this.eventListeners.set(`submit::${submitAction}::${this.getSelector(form)}`, handler);
       }
     });
 
     // Bind input change handlers
     const inputs = root.querySelectorAll('[data-input]');
-    inputs.forEach((input, index) => {
+    inputs.forEach(input => {
       const inputAction = input.getAttribute('data-input');
       if (inputAction && typeof this[inputAction] === 'function') {
         const handlerKey = `input:${inputAction}`;
@@ -111,13 +113,13 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
           this.boundHandlers.set(handlerKey, handler);
         }
         input.addEventListener('input', handler);
-        this.eventListeners.set(`input::${inputAction}::${this.getSelector(input, index)}`, handler);
+        this.eventListeners.set(`input::${inputAction}::${this.getSelector(input)}`, handler);
       }
     });
 
     // Bind checkbox change handlers
     const checkboxes = root.querySelectorAll('[data-change]');
-    checkboxes.forEach((checkbox, index) => {
+    checkboxes.forEach(checkbox => {
       const changeAction = checkbox.getAttribute('data-change');
       if (changeAction && typeof this[changeAction] === 'function') {
         const handlerKey = `change:${changeAction}`;
@@ -127,14 +129,18 @@ export abstract class Component<P extends ComponentProps = ComponentProps> {
           this.boundHandlers.set(handlerKey, handler);
         }
         checkbox.addEventListener('change', handler);
-        this.eventListeners.set(`change::${changeAction}::${this.getSelector(checkbox, index)}`, handler);
+        this.eventListeners.set(`change::${changeAction}::${this.getSelector(checkbox)}`, handler);
       }
     });
   }
 
-  private getSelector(el: Element, index: number = 0): string {
-    if (el.id) return `#${el.id}`;
-    if (el.className) return `.${el.className.split(' ').join('.')}`;
+  private getSelector(el: Element): string {
+    if (el.id) {
+      return `#${el.id}`;
+    }
+    if (el.className) {
+      return `.${el.className.split(' ').join('.')}`;
+    }
     // Use the correct attribute for each type
     const action = el.getAttribute('data-action');
     const submit = el.getAttribute('data-submit');
@@ -204,14 +210,16 @@ export function h(tag: string, props: Record<string, any> = {}, ...children: VNo
   const attrs = Object.entries(props)
     .filter(([_, v]) => v != null && v !== false)
     .map(([k, v]) => {
-      if (typeof v === 'boolean') return k;
+      if (typeof v === 'boolean') {
+        return k;
+      }
       return `${k}="${String(v).replace(/"/g, '&quot;')}"`;
     })
     .join(' ');
 
   const inner = children
     .flat()
-    .map(c => typeof c === 'string' ? c : '')
+    .map(c => (typeof c === 'string' ? c : ''))
     .join('');
 
   return `<${tag} ${attrs}>${inner}</${tag}>`;

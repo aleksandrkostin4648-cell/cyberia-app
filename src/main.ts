@@ -1,6 +1,6 @@
 // main.ts - Application entry point
-import './styles/main.css';
 import { createApp } from './app';
+import './styles/main.css';
 
 // Initialize app when DOM is ready
 if (document.readyState === 'loading') {
