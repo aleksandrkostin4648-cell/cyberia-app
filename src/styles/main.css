@@ -17,10 +17,10 @@
   --color-border-focus: #e94560;
 
   /* Semantic colors */
-  --color-success: #2ecc71;
-  --color-warning: #f39c12;
-  --color-error: #e74c3c;
-  --color-info: #3498db;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-error: #fb7185;
+  --color-info: #3b82f6;
 
   /* Typography */
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -355,8 +355,17 @@ body {
   --color-bg-highlight: #eaeaea;
   --color-text: #1a1a2e;
   --color-text-muted: #666666;
-  --color-border: #dddddd;
+  --color-border: #cccccc;
   --color-border-focus: #ff6b8a;
+}
+
+/* Light theme: ensure primary color contrast on elevated bg */
+[data-theme="light"] .btn--primary {
+  background-color: #ff6b8a;
+  color: #ffffff;
+}
+[data-theme="light"] .btn--primary:hover {
+  background-color: #ff4d6d;
 }
 
 /* Print styles */
