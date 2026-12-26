@@ -6,6 +6,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
+    rollupOptions: {
+      input: {
+        main: './index.html',
+      },
+    },
   },
   server: {
     port: 8081,
@@ -17,6 +22,9 @@ export default defineConfig({
     host: true,
     strictPort: true,
   },
-  // Ensure index.html is processed for module injection
-  appType: 'spa',
+  resolve: {
+    alias: {
+      '@': '/src',
+    },
+  },
 });

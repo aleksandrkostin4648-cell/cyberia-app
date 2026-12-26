@@ -6,9 +6,10 @@ interface ModalProps {
   title?: string;
   children?: string;
   dataAction?: string;
+  [key: string]: unknown;
 }
 
-export class Modal extends Component<ModalProps> {
+export class Modal extends Component<ModalProps, Record<string, unknown>> {
   state = { isOpen: false };
 
   init() {

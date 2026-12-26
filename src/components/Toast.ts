@@ -6,10 +6,12 @@ interface ToastProps {
   type?: 'success' | 'error' | 'info' | 'warning';
   duration?: number;
   onClose?: () => void;
+  [key: string]: unknown;
 }
 
-export class Toast extends Component<ToastProps> {
+export class Toast extends Component<ToastProps, Record<string, unknown>> {
   private timeoutId: number | null = null;
+  private toastElement: HTMLElement | null = null;
 
   init() {
     this.startTimer();
@@ -25,7 +27,33 @@ export class Toast extends Component<ToastProps> {
       clearTimeout(this.timeoutId);
       this.timeoutId = null;
     }
+    // Properly remove the toast element
+    if (this.toastElement && this.toastElement.parentNode) {
+      this.toastElement.parentNode.removeChild(this.toastElement);
+    }
+    this.toastElement = null;
+    // Call parent destroy to clean up event listeners
     super.destroy();
+  }
+
+  mount(container: HTMLElement) {
+    // Override mount to append instead of replace
+    const html = this.render();
+    console.log('[Toast] mount called, html:', html.substring(0, 100));
+    if (typeof html === 'string') {
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = html;
+      this.toastElement = wrapper.firstElementChild as HTMLElement;
+      if (this.toastElement) {
+        container.appendChild(this.toastElement);
+        // Use the base class element for event binding
+        this.element = this.toastElement;
+        this.bindEvents(this.toastElement);
+        this.mounted = true;
+        console.log('[Toast] mounted successfully, element:', this.toastElement);
+      }
+    }
+    return this.toastElement;
   }
 
   render() {

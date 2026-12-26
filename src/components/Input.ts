@@ -13,9 +13,10 @@ interface InputProps {
   name?: string;
   dataAction?: string;
   onChange?: (e: Event) => void;
+  [key: string]: unknown;
 }
 
-export class Input extends Component<InputProps> {
+export class Input extends Component<InputProps, Record<string, unknown>> {
   state = { value: '' };
 
   init() {

@@ -6,9 +6,10 @@ interface CardProps {
   className?: string;
   padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
   '@click'?: string;
+  [key: string]: unknown;
 }
 
-export class Card extends Component<CardProps> {
+export class Card extends Component<CardProps, Record<string, unknown>> {
   render() {
     const { children = '', className = '', padding = 'md', ...props } = this.props;
     const paddingClass = padding !== 'none' ? `p-${padding}` : '';

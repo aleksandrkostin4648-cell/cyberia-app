@@ -3,15 +3,17 @@
   "configurations": [
     {
       "name": "vite-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 8081
+      "url": "http://localhost:8081"
     },
     {
       "name": "vite-preview",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "preview"],
-      "port": 8081
+      "port": 8082
+    },
+    {
+      "name": "next-dev",
+      "url": "http://localhost:3000"
     }
   ]
 }

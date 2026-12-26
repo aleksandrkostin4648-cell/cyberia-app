@@ -24,8 +24,14 @@ const generateId = () => `${Date.now()}-${Math.random().toString(36).substr(2, 9
 // Storage key
 const TODOS_KEY = 'todos';
 
-// Initialize with sample data if empty
+let initialized = false;
+
 function initializeTodos() {
+  if (initialized) {
+    return;
+  }
+  initialized = true;
+
   const existing = storeApi.get<Todo[]>(TODOS_KEY);
   if (!existing || existing.length === 0) {
     const sampleTodos: Todo[] = [
@@ -55,20 +61,17 @@ function initializeTodos() {
   }
 }
 
-// Initialize on load
-if (typeof window !== 'undefined') {
-  initializeTodos();
-}
-
 export const api = {
   // Get all todos
   async getTodos(): Promise<Todo[]> {
+    initializeTodos();
     await delay(100); // Simulate network
     return storeApi.get<Todo[]>(TODOS_KEY) || [];
   },
 
   // Create a new todo
   async createTodo(text: string): Promise<Todo> {
+    initializeTodos();
     await delay(200); // Simulate network
 
     const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
@@ -86,6 +89,7 @@ export const api = {
 
   // Update a todo
   async updateTodo(id: string, updates: Partial<Pick<Todo, 'text' | 'completed'>>): Promise<Todo> {
+    initializeTodos();
     await delay(150); // Simulate network
 
     const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
@@ -110,6 +114,7 @@ export const api = {
 
   // Delete a todo
   async deleteTodo(id: string): Promise<void> {
+    initializeTodos();
     await delay(100); // Simulate network
 
     const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];
@@ -119,6 +124,7 @@ export const api = {
 
   // Clear completed todos
   async clearCompleted(): Promise<number> {
+    initializeTodos();
     await delay(100);
 
     const todos = storeApi.get<Todo[]>(TODOS_KEY) || [];

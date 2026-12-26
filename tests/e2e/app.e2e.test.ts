@@ -2,68 +2,84 @@ import { expect, test } from '@playwright/test';
 
 test.describe('CYBERIA App - E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:8081');
-    // Wait for app to initialize
-    await page.waitForSelector('#app');
-    await page.waitForTimeout(500);
+    // Capture console logs
+    page.on('console', msg => console.log(`[BROWSER ${msg.type()}] ${msg.text()}`));
+    page.on('pageerror', error => console.log(`[BROWSER ERROR] ${error.message}`));
+
+    await page.goto('/');
+    // Wait for app to initialize - wait for the h1 or counter to be visible
+    await page.waitForSelector('h1, .text-3xl.font-mono.tabular-nums', { timeout: 15000 });
+    // Wait a bit more for full initialization
+    await page.waitForTimeout(1000);
   });
 
   test('loads successfully with all main sections', async ({ page }) => {
     await expect(page.locator('h1')).toContainText('CYBERIA App');
     await expect(page.locator('text=Counter Demo')).toBeVisible();
     await expect(page.locator('text=Personalized Greeting')).toBeVisible();
-    await expect(page.locator('text=Todos')).toBeVisible();
+    await expect(page.locator('h2:has-text("Todos")').first()).toBeVisible();
   });
 
   test('counter increments and decrements', async ({ page }) => {
-    const counterDisplay = page.locator('.card >> text=/^\\d+$/').first();
+    const counterDisplay = page
+      .locator('text=Counter Demo')
+      .locator('..')
+      .locator('.text-3xl.font-mono.tabular-nums');
 
     // Initial value
     await expect(counterDisplay).toHaveText('0');
 
-    // Increment
-    await page.click('button:has-text("+")');
-    await expect(counterDisplay).toHaveText('1');
+    // Increment - use data-action selector to be more specific
+    await page.click('button[data-action="increment"]');
+    await expect(counterDisplay).toHaveText('1', { timeout: 5000 });
 
-    await page.click('button:has-text("+")');
-    await expect(counterDisplay).toHaveText('2');
+    await page.click('button[data-action="increment"]');
+    await expect(counterDisplay).toHaveText('2', { timeout: 5000 });
 
     // Decrement
-    await page.click('button:has-text("−")');
-    await expect(counterDisplay).toHaveText('1');
+    await page.click('button[data-action="decrement"]');
+    await expect(counterDisplay).toHaveText('1', { timeout: 5000 });
   });
 
   test('name input shows greeting', async ({ page }) => {
     const input = page.locator('input[placeholder="Enter your name"]');
     await input.fill('Playwright User');
+    await input.press('Enter'); // Trigger the input event
 
-    await expect(page.locator('text=Hello, Playwright User!')).toBeVisible();
+    await expect(page.locator('text=Hello, Playwright User!')).toBeVisible({ timeout: 5000 });
   });
 
   test('adds todo through modal', async ({ page }) => {
     // Open modal
-    await page.click('button:has-text("Add Todo")');
-    await expect(page.locator('role=dialog[name="Add New Todo"]')).toBeVisible();
+    await page.click('button[data-action="openModal"]');
+    await expect(page.locator('role=dialog[name="Add New Todo"]')).toBeVisible({ timeout: 5000 });
 
     // Fill form
     await page.fill('input[placeholder="What needs to be done?"]', 'E2E Test Todo');
 
-    // Submit
-    await page.click('button:has-text("Add Todo"):not([type="button"])');
+    // Submit - use form submit button specifically
+    await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
-    // Verify modal closes and todo appears
-    await expect(page.locator('role=dialog')).not.toBeVisible();
-    await expect(page.locator('text=E2E Test Todo')).toBeVisible();
+    // Wait for todo to appear (modal closes as part of same render cycle)
+    // Use data-testid for more reliable selection
+    await expect(
+      page.locator('[data-testid^="todo-"]').filter({ hasText: 'E2E Test Todo' })
+    ).toBeVisible({ timeout: 5000 });
+    // Then verify modal is gone
+    await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
   });
 
   test('toggles todo completion', async ({ page }) => {
     // Add a todo first
-    await page.click('button:has-text("Add Todo")');
+    await page.click('button[data-action="openModal"]');
     await page.fill('input[placeholder="What needs to be done?"]', 'Toggle Test');
-    await page.click('button:has-text("Add Todo"):not([type="button"])');
+    await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
-    // Find the todo and its checkbox
-    const todoItem = page.locator('text=Toggle Test').locator('..');
+    // Wait for modal to close
+    await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
+
+    // Find the todo and its checkbox - use data-testid
+    const todoItem = page.locator('[data-testid^="todo-"]').filter({ hasText: 'Toggle Test' });
     const checkbox = todoItem.locator('input[type="checkbox"]');
 
     // Initially unchecked
@@ -79,12 +95,15 @@ test.describe('CYBERIA App - E2E Tests', () => {
 
   test('deletes todo', async ({ page }) => {
     // Add a todo first
-    await page.click('button:has-text("Add Todo")');
+    await page.click('button[data-action="openModal"]');
     await page.fill('input[placeholder="What needs to be done?"]', 'Delete Test');
-    await page.click('button:has-text("Add Todo"):not([type="button"])');
+    await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
-    // Find delete button and click
-    const todoItem = page.locator('text=Delete Test').locator('..');
+    // Wait for modal to close
+    await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
+
+    // Find delete button and click - use data-testid to find the todo item
+    const todoItem = page.locator('[data-testid^="todo-"]').filter({ hasText: 'Delete Test' });
     await todoItem.locator('button[aria-label="Delete todo"]').click();
 
     // Todo should be gone
@@ -106,20 +125,25 @@ test.describe('CYBERIA App - E2E Tests', () => {
 
   test('toast appears on actions', async ({ page }) => {
     // Add a todo to trigger success toast
-    await page.click('button:has-text("Add Todo")');
+    await page.click('button[data-action="openModal"]');
     await page.fill('input[placeholder="What needs to be done?"]', 'Toast Test');
-    await page.click('button:has-text("Add Todo"):not([type="button"])');
+    await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
-    // Check for toast
-    await expect(page.locator('.toast--success')).toBeVisible();
+    // Wait for modal to close
+    await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
+
+    // Check for toast - use the toast class selector
+    await expect(page.locator('.toast--success')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('.toast--success')).toContainText('Todo added!');
   });
 
   test('persists state across reload', async ({ page }) => {
     // Increment counter
-    await page.click('button:has-text("+")');
-    await page.click('button:has-text("+")');
-    await expect(page.locator('.card >> text=/^\\d+$/').first()).toHaveText('2');
+    await page.click('button[data-action="increment"]');
+    await page.click('button[data-action="increment"]');
+    await expect(
+      page.locator('text=Counter Demo').locator('..').locator('.text-3xl.font-mono.tabular-nums')
+    ).toHaveText('2');
 
     // Reload page
     await page.reload();
@@ -127,6 +151,8 @@ test.describe('CYBERIA App - E2E Tests', () => {
     await page.waitForTimeout(500);
 
     // Counter should persist
-    await expect(page.locator('.card >> text=/^\\d+$/').first()).toHaveText('2');
+    await expect(
+      page.locator('text=Counter Demo').locator('..').locator('.text-3xl.font-mono.tabular-nums')
+    ).toHaveText('2');
   });
 });

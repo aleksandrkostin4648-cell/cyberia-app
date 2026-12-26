@@ -12,9 +12,10 @@ interface ButtonProps {
   dataTodoId?: string;
   dataToastMessage?: string;
   dataToastType?: string;
+  [key: string]: unknown;
 }
 
-export class Button extends Component<ButtonProps> {
+export class Button extends Component<ButtonProps, Record<string, unknown>> {
   static defaultProps: Partial<ButtonProps> = {
     variant: 'primary',
     size: 'md',

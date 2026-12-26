@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('CYBERIA App - Visual Regression Tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:8080');
+    await page.goto('/');
     await page.waitForSelector('#app');
     await page.waitForTimeout(500);
     // Set consistent viewport for visual tests
@@ -25,8 +25,8 @@ test.describe('CYBERIA App - Visual Regression Tests', () => {
   });
 
   test('counter section after increment', async ({ page }) => {
-    await page.click('button:has-text("+")');
-    await page.click('button:has-text("+")');
+    await page.click('button[data-action="increment"]');
+    await page.click('button[data-action="increment"]');
     await page.waitForTimeout(100);
 
     const counterCard = page.locator('text=Counter Demo').locator('..');
@@ -62,10 +62,11 @@ test.describe('CYBERIA App - Visual Regression Tests', () => {
   test('todos section with items', async ({ page }) => {
     // Add multiple todos
     for (const text of ['First Todo', 'Second Todo', 'Third Todo']) {
-      await page.click('button:has-text("Add Todo")');
+      await page.click('button[data-action="openModal"]');
       await page.fill('input[placeholder="What needs to be done?"]', text);
-      await page.click('button:has-text("Add Todo"):not([type="button"])');
-      await page.waitForTimeout(100);
+      await page.click('button[type="submit"]');
+      // Wait for modal to close after submit before next iteration
+      await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
     }
 
     // Toggle one
@@ -80,7 +81,7 @@ test.describe('CYBERIA App - Visual Regression Tests', () => {
   });
 
   test('modal open snapshot', async ({ page }) => {
-    await page.click('button:has-text("Add Todo")');
+    await page.click('button[data-action="openModal"]');
     await page.waitForTimeout(200);
 
     const modal = page.locator('role=dialog[name="Add New Todo"]');
@@ -90,12 +91,13 @@ test.describe('CYBERIA App - Visual Regression Tests', () => {
   });
 
   test('toast notification snapshot', async ({ page }) => {
-    await page.click('button:has-text("Add Todo")');
+    await page.click('button[data-action="openModal"]');
     await page.fill('input[placeholder="What needs to be done?"]', 'Toast Test');
-    await page.click('button:has-text("Add Todo"):not([type="button"])');
+    await page.click('button[type="submit"]');
     await page.waitForTimeout(100);
 
     const toast = page.locator('.toast--success');
+    await expect(toast).toBeVisible();
     await expect(toast).toHaveScreenshot('toast-success.png', {
       threshold: 0.2,
     });
@@ -110,7 +112,7 @@ test.describe('CYBERIA App - Visual Regression Tests', () => {
     });
 
     // Switch to light
-    await page.click('button:has-text("☀️")');
+    await page.click('button[data-action="toggleTheme"]');
     await page.waitForTimeout(200);
 
     await expect(page).toHaveScreenshot('theme-light.png', {

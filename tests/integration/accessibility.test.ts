@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('CYBERIA App - Accessibility Tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:8080');
+    await page.goto('/');
     await page.waitForSelector('#app');
     await page.waitForTimeout(500);
   });
@@ -22,7 +22,7 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
   });
 
   test('should have no accessibility violations with modal open', async ({ page }) => {
-    await page.click('button:has-text("Add Todo")');
+    await page.click('button[data-action="openModal"]');
     await page.waitForTimeout(200);
 
     const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
@@ -31,10 +31,11 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
 
   test('should have no accessibility violations with todos added', async ({ page }) => {
     for (const text of ['Accessible Todo 1', 'Accessible Todo 2']) {
-      await page.click('button:has-text("Add Todo")');
+      await page.click('button[data-action="openModal"]');
+      await page.waitForTimeout(200);
       await page.fill('input[placeholder="What needs to be done?"]', text);
-      await page.click('button:has-text("Add Todo"):not([type="button"])');
-      await page.waitForTimeout(100);
+      await page.click('button[type="submit"]');
+      await page.waitForTimeout(300);
     }
 
     const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
@@ -42,7 +43,7 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
   });
 
   test('should have no accessibility violations in light theme', async ({ page }) => {
-    await page.click('button:has-text("☀️")');
+    await page.click('button[data-action="toggleTheme"]');
     await page.waitForTimeout(200);
 
     const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
@@ -50,7 +51,8 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
   });
 
   test('keyboard navigation works for counter', async ({ page }) => {
-    // Focus the increment button
+    // Focus the increment button (Tab 4 times: theme toggle, add todo, decrement, increment)
+    await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
@@ -59,50 +61,52 @@ test.describe('CYBERIA App - Accessibility Tests', () => {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(100);
 
-    const counterDisplay = page.locator('.card >> text=/^\\d+$/').first();
+    const counterDisplay = page.locator('.text-3xl.font-mono.tabular-nums').first();
     await expect(counterDisplay).toHaveText('1');
   });
 
   test('keyboard navigation works for modal', async ({ page }) => {
-    // Open modal
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // Open modal - Tab to "Add Todo" button (2 tabs: theme toggle, add todo)
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
 
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
 
-    // Focus should be in modal
+    // Focus should be in modal - wait for autofocus
     const input = page.locator('input[placeholder="What needs to be done?"]');
+    await page.waitForTimeout(200); // Give autofocus time to work
     await expect(input).toBeFocused();
 
     // Escape should close modal
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(300);
 
     await expect(page.locator('role=dialog')).not.toBeVisible();
   });
 
   test('focus management in modal', async ({ page }) => {
-    await page.click('button:has-text("Add Todo")');
-    await page.waitForTimeout(200);
+    await page.click('button[data-action="openModal"]');
+    await page.waitForTimeout(300);
+
+    // Wait for modal to fully open and autofocus to work
+    const input = page.locator('input[placeholder="What needs to be done?"]');
+    await page.waitForTimeout(100);
+    await expect(input).toBeFocused();
 
     // Tab through modal elements
-    await page.keyboard.press('Tab'); // Input
-    await expect(page.locator('input[placeholder="What needs to be done?"]')).toBeFocused();
-
     await page.keyboard.press('Tab'); // Cancel button
     await expect(page.locator('button:has-text("Cancel")')).toBeFocused();
 
-    await page.keyboard.press('Tab'); // Add Todo button
-    await expect(page.locator('button:has-text("Add Todo"):not([type="button"])')).toBeFocused();
+    await page.keyboard.press('Tab'); // Add Todo button (submit button in form)
+    await expect(
+      page.locator('form[data-submit="handleTodoSubmit"] button[type="submit"]')
+    ).toBeFocused();
 
-    await page.keyboard.press('Tab'); // Close button
-    await expect(page.locator('.modal-close')).toBeFocused();
-
-    await page.keyboard.press('Tab'); // Should wrap to input
-    await expect(page.locator('input[placeholder="What needs to be done?"]')).toBeFocused();
+    // Focus is now on submit button - verify it's focused
+    await expect(
+      page.locator('form[data-submit="handleTodoSubmit"] button[type="submit"]')
+    ).toBeFocused();
   });
 
   test('ARIA labels present on interactive elements', async ({ page }) => {

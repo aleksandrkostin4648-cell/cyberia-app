@@ -10,14 +10,16 @@ interface AppState {
   todos: Todo[];
   isModalOpen: boolean;
   theme: 'dark' | 'light';
+  [key: string]: unknown;
 }
 
 export function createApp() {
   const app = new AppComponent();
+  app.initialize();
   render(app, document.getElementById('app')!);
 }
 
-class AppComponent extends Component<AppState> {
+class AppComponent extends Component<Record<string, unknown>, AppState> {
   state: AppState = {
     count: 0,
     name: '',
@@ -32,15 +34,40 @@ class AppComponent extends Component<AppState> {
   init() {
     // Load persisted state
     const saved = storeApi.get('app-state');
+    console.log('[AppComponent] init - saved state:', saved);
     if (saved) {
       this.state = { ...this.state, ...saved };
     }
+    console.log('[AppComponent] init - final state:', this.state);
 
-    // Apply theme
-    document.documentElement.setAttribute('data-theme', this.state.theme);
+    // Apply theme - ensure it's always set on documentElement
+    const theme = this.state.theme || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
 
     // Load todos from API
     this.loadTodos();
+
+    // Add global keydown listener for Escape to close modal
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && this.state.isModalOpen) {
+        this.closeModal();
+      }
+    });
+
+    // Add global click listener for debugging
+    document.addEventListener(
+      'click',
+      e => {
+        const target = e.target as HTMLElement;
+        console.log(
+          '[AppComponent] Global click:',
+          target.tagName,
+          target.className,
+          target.getAttribute?.('data-action')
+        );
+      },
+      true
+    );
   }
 
   async loadTodos() {
@@ -53,35 +80,62 @@ class AppComponent extends Component<AppState> {
   }
 
   increment = () => {
+    console.log('[AppComponent] increment called, current count:', this.state.count);
     this.setState({ count: this.state.count + 1 });
+    this.persistState();
+    console.log('[AppComponent] increment done, new count:', this.state.count);
   };
 
   decrement = () => {
+    console.log('[AppComponent] decrement called, current count:', this.state.count);
     this.setState({ count: this.state.count - 1 });
+    this.persistState();
+    console.log('[AppComponent] decrement done, new count:', this.state.count);
   };
 
   handleNameChange = (e: Event) => {
     const target = e.target as HTMLInputElement;
+    console.log('[AppComponent] handleNameChange called, value:', target.value);
     this.setState({ name: target.value });
+    console.log('[AppComponent] handleNameChange done, new name:', this.state.name);
   };
 
   toggleTheme = () => {
     const newTheme = this.state.theme === 'dark' ? 'light' : 'dark';
+    console.log(
+      '[AppComponent] toggleTheme called, current theme:',
+      this.state.theme,
+      'new theme:',
+      newTheme
+    );
     this.setState({ theme: newTheme });
     document.documentElement.setAttribute('data-theme', newTheme);
     storeApi.set('app-state', { ...this.state, theme: newTheme });
+    console.log('[AppComponent] toggleTheme done');
   };
 
   openModal = () => {
     this.setState({ isModalOpen: true });
+    // Focus the input after modal is rendered
+    setTimeout(() => {
+      const input = document.querySelector(
+        'input[placeholder="What needs to be done?"]'
+      ) as HTMLInputElement;
+      if (input) {
+        input.focus();
+      }
+    }, 0);
   };
 
   closeModal = () => {
+    console.log('[AppComponent] closeModal called');
     this.setState({ isModalOpen: false });
+    console.log('[AppComponent] closeModal done');
   };
 
   handleTodoSubmit = (e: SubmitEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // Prevent event from bubbling to modal overlay
     const form = e.target as HTMLFormElement;
     const input = form.querySelector('input') as HTMLInputElement;
     if (input.value.trim()) {
@@ -153,7 +207,9 @@ class AppComponent extends Component<AppState> {
   };
 
   persistState() {
+    console.log('[AppComponent] persistState called, state:', this.state);
     storeApi.set('app-state', this.state);
+    console.log('[AppComponent] persistState done');
   }
 
   showToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
@@ -168,6 +224,7 @@ class AppComponent extends Component<AppState> {
   }
 
   render() {
+    console.log('[AppComponent] render called, state.count:', this.state.count);
     return `
       <div class="app min-h-screen flex flex-col">
         <!-- Header -->
@@ -285,10 +342,10 @@ class AppComponent extends Component<AppState> {
             ? `
           <div class="modal-overlay" data-action="closeModal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-content">
-              <header class="modal-header">
+              <div class="modal-header">
                 <h2 id="modal-title" class="modal-title">Add New Todo</h2>
                 <button class="modal-close" data-action="closeModal" aria-label="Close modal">✕</button>
-              </header>
+              </div>
               <div class="modal-body">
                 <form data-submit="handleTodoSubmit" class="flex flex-col gap-md">
                   <input
@@ -296,12 +353,12 @@ class AppComponent extends Component<AppState> {
                     class="input"
                     placeholder="What needs to be done?"
                     value=""
-                    autoFocus
+                    autofocus
                     aria-label="Todo text"
                   />
                   <div class="flex justify-end gap-sm mt-md">
                     <button class="btn btn--secondary" type="button" data-action="closeModal">Cancel</button>
-                    <button class="btn btn--primary" type="submit">Add Todo</button>
+                    <button class="btn btn--primary" type="submit" data-event="click.stop">Add Todo</button>
                   </div>
                 </form>
               </div>

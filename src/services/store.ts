@@ -1,18 +1,18 @@
 // services/store.ts - Simple reactive store with persistence
-type Listener<T> = (value: T) => void;
+type Listener = (value: unknown) => void;
 
-interface StoreEntry<T> {
-  value: T | null;
-  listeners: Set<Listener<T>>;
+interface StoreEntry {
+  value: unknown;
+  listeners: Set<Listener>;
 }
 
-const storeMap = new Map<string, StoreEntry<unknown>>();
+const storeMap = new Map<string, StoreEntry>();
 
-function getEntry<T>(key: string): StoreEntry<T> {
+function getEntry(key: string): StoreEntry {
   if (!storeMap.has(key)) {
-    storeMap.set(key, { value: null, listeners: new Set() } as StoreEntry<T>);
+    storeMap.set(key, { value: null, listeners: new Set<Listener>() });
   }
-  return storeMap.get(key)! as StoreEntry<T>;
+  return storeMap.get(key)!;
 }
 
 export const storeApi = {
@@ -29,12 +29,14 @@ export const storeApi = {
         const stored = localStorage.getItem(`cyberia:${key}`);
         if (stored) {
           entry.value = JSON.parse(stored);
+          console.log('[storeApi] get from localStorage:', key, stored);
         }
       } catch {
         // Ignore parse errors
       }
     }
-    return entry.value;
+    console.log('[storeApi] get:', key, entry.value);
+    return entry.value as T | null;
   },
 
   set<T>(key: string, value: T): void {
@@ -43,28 +45,33 @@ export const storeApi = {
 
     // Persist to localStorage
     try {
-      localStorage.setItem(`cyberia:${key}`, JSON.stringify(value));
-    } catch {
+      const jsonValue = JSON.stringify(value);
+      localStorage.setItem(`cyberia:${key}`, jsonValue);
+      console.log('[storeApi] set:', key, jsonValue);
+    } catch (e) {
+      console.log('[storeApi] set error:', e);
       // Ignore quota errors
     }
 
     // Notify listeners
-    entry.listeners.forEach(listener => listener(value));
+    entry.listeners.forEach(listener => {
+      listener(value);
+    });
   },
 
-  subscribe<T>(key: string, listener: Listener<T>): () => void {
-    const entry = getEntry<T>(key);
-    entry.listeners.add(listener);
+  subscribe<T>(key: string, listener: (value: T) => void): () => void {
+    const entry = getEntry(key);
+    entry.listeners.add(listener as Listener);
 
     // Call immediately with current value
-    const current = storeApi.get(key);
+    const current = storeApi.get<T>(key);
     if (current !== null) {
       listener(current);
     }
 
     // Return unsubscribe function
     return () => {
-      entry.listeners.delete(listener);
+      entry.listeners.delete(listener as Listener);
     };
   },
 

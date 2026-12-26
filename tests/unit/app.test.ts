@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Add custom matcher declarations for vitest
+declare module 'vitest' {
+  interface Assertion<T = any> {
+    toBeWithinRange(floor: number, ceiling: number): Assertion<T>;
+  }
+}
+
 import { api } from '@/services/api';
 import { storeApi } from '@/services/store';
 
