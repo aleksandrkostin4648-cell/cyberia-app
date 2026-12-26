@@ -14,10 +14,10 @@ test.describe('CYBERIA App - E2E Tests', () => {
   });
 
   test('loads successfully with all main sections', async ({ page }) => {
-    await expect(page.locator('h1')).toContainText('CYBERIA App');
+    await expect(page.locator('h1')).toContainText('CYBERIA Pro');
     await expect(page.locator('text=Counter Demo')).toBeVisible();
     await expect(page.locator('text=Personalized Greeting')).toBeVisible();
-    await expect(page.locator('h2:has-text("Todos")').first()).toBeVisible();
+    await expect(page.locator('h2:has-text("Tasks")').first()).toBeVisible();
   });
 
   test('counter increments and decrements', async ({ page }) => {
@@ -50,36 +50,38 @@ test.describe('CYBERIA App - E2E Tests', () => {
   });
 
   test('adds todo through modal', async ({ page }) => {
+    const todoName = `E2E Test Todo ${Date.now()}`;
     // Open modal
     await page.click('button[data-action="openModal"]');
-    await expect(page.locator('role=dialog[name="Add New Todo"]')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('role=dialog[name="Add New Task"]')).toBeVisible({ timeout: 5000 });
 
     // Fill form
-    await page.fill('input[placeholder="What needs to be done?"]', 'E2E Test Todo');
+    await page.fill('input[placeholder="What needs to be done?"]', todoName);
 
     // Submit - use form submit button specifically
     await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
     // Wait for todo to appear (modal closes as part of same render cycle)
     // Use data-testid for more reliable selection
-    await expect(
-      page.locator('[data-testid^="todo-"]').filter({ hasText: 'E2E Test Todo' })
-    ).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-testid^="todo-"]').filter({ hasText: todoName })).toBeVisible({
+      timeout: 5000,
+    });
     // Then verify modal is gone
     await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
   });
 
   test('toggles todo completion', async ({ page }) => {
+    const todoName = `Toggle Test ${Date.now()}`;
     // Add a todo first
     await page.click('button[data-action="openModal"]');
-    await page.fill('input[placeholder="What needs to be done?"]', 'Toggle Test');
+    await page.fill('input[placeholder="What needs to be done?"]', todoName);
     await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
     // Wait for modal to close
     await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
 
     // Find the todo and its checkbox - use data-testid
-    const todoItem = page.locator('[data-testid^="todo-"]').filter({ hasText: 'Toggle Test' });
+    const todoItem = page.locator('[data-testid^="todo-"]').filter({ hasText: todoName });
     const checkbox = todoItem.locator('input[type="checkbox"]');
 
     // Initially unchecked
@@ -94,20 +96,32 @@ test.describe('CYBERIA App - E2E Tests', () => {
   });
 
   test('deletes todo', async ({ page }) => {
+    const todoName = `Delete Test ${Date.now()}`;
     // Add a todo first
     await page.click('button[data-action="openModal"]');
-    await page.fill('input[placeholder="What needs to be done?"]', 'Delete Test');
+    await page.fill('input[placeholder="What needs to be done?"]', todoName);
     await page.click('form[data-submit="handleTodoSubmit"] button[type="submit"]');
 
     // Wait for modal to close
     await expect(page.locator('role=dialog')).not.toBeVisible({ timeout: 5000 });
 
-    // Find delete button and click - use data-testid to find the todo item
-    const todoItem = page.locator('[data-testid^="todo-"]').filter({ hasText: 'Delete Test' });
-    await todoItem.locator('button[aria-label="Delete todo"]').click();
+    // Wait for todo to appear in the list
+    const todoItem = page.locator('[data-testid^="todo-"]').filter({ hasText: todoName });
+    await expect(todoItem).toBeVisible({ timeout: 10000 });
 
-    // Todo should be gone
-    await expect(page.locator('text=Delete Test')).not.toBeVisible();
+    // Count before deletion
+    const beforeCount = await page.locator('[data-testid^="todo-"]').count();
+    expect(beforeCount).toBeGreaterThan(0);
+
+    // Delete the todo
+    await todoItem.locator('button[aria-label="Delete task"]').click();
+
+    // Wait for API to process deletion
+    await page.waitForTimeout(500);
+
+    // Todo count should decrease by 1
+    const afterCount = await page.locator('[data-testid^="todo-"]').count();
+    expect(afterCount).toBe(beforeCount - 1);
   });
 
   test('theme toggle works', async ({ page }) => {

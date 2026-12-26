@@ -188,7 +188,7 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
 
   // ---- Todos ----
 
-  handleTodoSubmit = (e: SubmitEvent) => {
+  handleTodoSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
     e.stopPropagation(); // Prevent event from bubbling to modal overlay
     const form = e.target as HTMLFormElement;
@@ -198,7 +198,7 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
       const projectId = (form.querySelectorAll('select')[1] as HTMLSelectElement).value;
       const dueDate = (form.querySelector('input[type="date"]') as HTMLInputElement).value || null;
 
-      this.addTodo(input.value.trim(), {
+      await this.addTodo(input.value.trim(), {
         priority,
         projectId: projectId || null,
         dueDate,
@@ -357,7 +357,7 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
         <!-- Header -->
         <header class="flex items-center justify-between p-md border-b" style="border-color: var(--color-border);">
           <div class="flex items-center gap-sm">
-            <h1 class="text-xl font-bold">CYBERIA</h1>
+            <h1 class="text-xl font-bold">CYBERIA Pro</h1>
             <span class="text-xs text-muted">Tasks</span>
           </div>
           <div class="flex items-center gap-sm">
