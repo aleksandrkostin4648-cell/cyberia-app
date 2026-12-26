@@ -633,7 +633,7 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
 
         <!-- Footer -->
         <footer class="p-md text-center text-muted text-sm border-t" style="border-color: var(--color-border);">
-          <p>CYBERIA Task Manager</p>
+          <p>CYBERIA Pro Task Manager</p>
           <p class="mt-xs">
             <button class="btn btn--ghost btn--sm" data-action="openProjectModal">+ New Project</button>
           </p>
