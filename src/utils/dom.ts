@@ -52,16 +52,9 @@ export abstract class Component<
 
   mount(container: HTMLElement) {
     const html = this.render();
-    console.log(
-      '[Component] mount called, container:',
-      container,
-      'html length:',
-      typeof html === 'string' ? html.length : 'VNode'
-    );
     if (typeof html === 'string') {
       container.innerHTML = html;
       this.element = container.firstElementChild as HTMLElement;
-      console.log('[Component] element after innerHTML:', this.element);
       if (this.element) {
         this.bindEvents(this.element);
         this.mounted = true;
@@ -77,7 +70,6 @@ export abstract class Component<
       const event = parts[0];
       const selector = parts[2]; // key format: eventType::action::selector
       root.querySelectorAll(selector).forEach(el => {
-        console.log('[Component] Removing listener for:', selector, 'event:', event);
         el.removeEventListener(event, listener);
       });
     });
@@ -85,7 +77,6 @@ export abstract class Component<
 
     // Bind click events from data-action attributes
     const clickElements = root.querySelectorAll('[data-action]');
-    console.log('[Component] Found click elements:', clickElements.length);
     clickElements.forEach(el => {
       const action = el.getAttribute('data-action');
       const eventTypeAttr = el.getAttribute('data-event') || 'click';
@@ -100,7 +91,6 @@ export abstract class Component<
         let handler = this.boundHandlers.get(handlerKey);
         if (!handler) {
           handler = (e: Event) => {
-            console.log('[Component] Event handler triggered:', action, 'target:', e.target);
             if (stopPropagation) {
               e.stopPropagation();
             }
@@ -110,31 +100,12 @@ export abstract class Component<
         }
         el.addEventListener(eventType, handler);
         const selector = this.getSelector(el);
-        console.log(
-          '[Component] Binding click:',
-          selector,
-          'action:',
-          action,
-          'eventType:',
-          eventType,
-          'stopPropagation:',
-          stopPropagation
-        );
         this.eventListeners.set(`${eventType}::${action}::${selector}`, handler);
-      } else if (action) {
-        const actionType = typeof (this as Record<string, unknown>)[action];
-        console.log(
-          '[Component] NOT binding - action:',
-          action,
-          'typeof this[action]:',
-          actionType
-        );
       }
     });
 
     // Also bind elements with data-event but no data-action (for stopPropagation only)
     const eventOnlyElements = root.querySelectorAll('[data-event]:not([data-action])');
-    console.log('[Component] Found event-only elements:', eventOnlyElements.length);
     eventOnlyElements.forEach(el => {
       const eventTypeAttr = el.getAttribute('data-event');
       if (!eventTypeAttr) {
@@ -145,25 +116,16 @@ export abstract class Component<
 
       if (stopPropagation) {
         const handler = (e: Event) => {
-          console.log('[Component] Event-only stopPropagation triggered');
           e.stopPropagation();
         };
         el.addEventListener(eventType, handler);
         const selector = this.getSelector(el);
-        console.log(
-          '[Component] Binding event-only:',
-          selector,
-          'eventType:',
-          eventType,
-          'stopPropagation: true'
-        );
         this.eventListeners.set(`${eventType}::event-only::${selector}`, handler);
       }
     });
 
     // Bind form submit handlers
     const forms = root.querySelectorAll('[data-submit]');
-    console.log('[Component] Found forms:', forms.length);
     forms.forEach(form => {
       const submitAction = form.getAttribute('data-submit');
       const eventTypeAttr = form.getAttribute('data-event') || 'submit';
@@ -185,21 +147,12 @@ export abstract class Component<
         }
         form.addEventListener('submit', handler);
         const selector = this.getSelector(form);
-        console.log(
-          '[Component] Binding submit:',
-          selector,
-          'action:',
-          submitAction,
-          'stopPropagation:',
-          stopPropagation
-        );
         this.eventListeners.set(`submit::${submitAction}::${selector}`, handler);
       }
     });
 
     // Bind input change handlers
     const inputs = root.querySelectorAll('[data-input]');
-    console.log('[Component] Found inputs:', inputs.length);
     inputs.forEach(input => {
       const inputAction = input.getAttribute('data-input');
       if (inputAction && typeof (this as Record<string, unknown>)[inputAction] === 'function') {
@@ -211,14 +164,12 @@ export abstract class Component<
         }
         input.addEventListener('input', handler);
         const selector = this.getSelector(input);
-        console.log('[Component] Binding input:', selector, 'action:', inputAction);
         this.eventListeners.set(`input::${inputAction}::${selector}`, handler);
       }
     });
 
     // Bind checkbox change handlers
     const checkboxes = root.querySelectorAll('[data-change]');
-    console.log('[Component] Found checkboxes:', checkboxes.length);
     checkboxes.forEach(checkbox => {
       const changeAction = checkbox.getAttribute('data-change');
       if (changeAction && typeof (this as Record<string, unknown>)[changeAction] === 'function') {
@@ -230,7 +181,6 @@ export abstract class Component<
         }
         checkbox.addEventListener('change', handler);
         const selector = this.getSelector(checkbox);
-        console.log('[Component] Binding change:', selector, 'action:', changeAction);
         this.eventListeners.set(`change::${changeAction}::${selector}`, handler);
       }
     });

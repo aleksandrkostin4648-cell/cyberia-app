@@ -29,13 +29,11 @@ export const storeApi = {
         const stored = localStorage.getItem(`cyberia:${key}`);
         if (stored) {
           entry.value = JSON.parse(stored);
-          console.log('[storeApi] get from localStorage:', key, stored);
         }
       } catch {
         // Ignore parse errors
       }
     }
-    console.log('[storeApi] get:', key, entry.value);
     return entry.value as T | null;
   },
 
@@ -47,9 +45,7 @@ export const storeApi = {
     try {
       const jsonValue = JSON.stringify(value);
       localStorage.setItem(`cyberia:${key}`, jsonValue);
-      console.log('[storeApi] set:', key, jsonValue);
-    } catch (e) {
-      console.log('[storeApi] set error:', e);
+    } catch {
       // Ignore quota errors
     }
 

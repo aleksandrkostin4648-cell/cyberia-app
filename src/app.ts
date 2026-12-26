@@ -34,11 +34,9 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
   init() {
     // Load persisted state
     const saved = storeApi.get('app-state');
-    console.log('[AppComponent] init - saved state:', saved);
     if (saved) {
       this.state = { ...this.state, ...saved };
     }
-    console.log('[AppComponent] init - final state:', this.state);
 
     // Apply theme - ensure it's always set on documentElement
     const theme = this.state.theme || 'dark';
@@ -53,21 +51,6 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
         this.closeModal();
       }
     });
-
-    // Add global click listener for debugging
-    document.addEventListener(
-      'click',
-      e => {
-        const target = e.target as HTMLElement;
-        console.log(
-          '[AppComponent] Global click:',
-          target.tagName,
-          target.className,
-          target.getAttribute?.('data-action')
-        );
-      },
-      true
-    );
   }
 
   async loadTodos() {
@@ -80,38 +63,25 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
   }
 
   increment = () => {
-    console.log('[AppComponent] increment called, current count:', this.state.count);
     this.setState({ count: this.state.count + 1 });
     this.persistState();
-    console.log('[AppComponent] increment done, new count:', this.state.count);
   };
 
   decrement = () => {
-    console.log('[AppComponent] decrement called, current count:', this.state.count);
     this.setState({ count: this.state.count - 1 });
     this.persistState();
-    console.log('[AppComponent] decrement done, new count:', this.state.count);
   };
 
   handleNameChange = (e: Event) => {
     const target = e.target as HTMLInputElement;
-    console.log('[AppComponent] handleNameChange called, value:', target.value);
     this.setState({ name: target.value });
-    console.log('[AppComponent] handleNameChange done, new name:', this.state.name);
   };
 
   toggleTheme = () => {
     const newTheme = this.state.theme === 'dark' ? 'light' : 'dark';
-    console.log(
-      '[AppComponent] toggleTheme called, current theme:',
-      this.state.theme,
-      'new theme:',
-      newTheme
-    );
     this.setState({ theme: newTheme });
     document.documentElement.setAttribute('data-theme', newTheme);
     storeApi.set('app-state', { ...this.state, theme: newTheme });
-    console.log('[AppComponent] toggleTheme done');
   };
 
   openModal = () => {
@@ -128,9 +98,7 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
   };
 
   closeModal = () => {
-    console.log('[AppComponent] closeModal called');
     this.setState({ isModalOpen: false });
-    console.log('[AppComponent] closeModal done');
   };
 
   handleTodoSubmit = (e: SubmitEvent) => {
@@ -207,9 +175,7 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
   };
 
   persistState() {
-    console.log('[AppComponent] persistState called, state:', this.state);
     storeApi.set('app-state', this.state);
-    console.log('[AppComponent] persistState done');
   }
 
   showToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
@@ -224,7 +190,6 @@ class AppComponent extends Component<Record<string, unknown>, AppState> {
   }
 
   render() {
-    console.log('[AppComponent] render called, state.count:', this.state.count);
     return `
       <div class="app min-h-screen flex flex-col">
         <!-- Header -->

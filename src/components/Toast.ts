@@ -39,7 +39,6 @@ export class Toast extends Component<ToastProps, Record<string, unknown>> {
   mount(container: HTMLElement) {
     // Override mount to append instead of replace
     const html = this.render();
-    console.log('[Toast] mount called, html:', html.substring(0, 100));
     if (typeof html === 'string') {
       const wrapper = document.createElement('div');
       wrapper.innerHTML = html;
@@ -50,7 +49,6 @@ export class Toast extends Component<ToastProps, Record<string, unknown>> {
         this.element = this.toastElement;
         this.bindEvents(this.toastElement);
         this.mounted = true;
-        console.log('[Toast] mounted successfully, element:', this.toastElement);
       }
     }
     return this.toastElement;

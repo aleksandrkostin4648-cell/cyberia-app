@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "notion": {
+      "command": "node",
+      "args": ["mcp-notion-server.js"],
+      "env": {
+        "NOTION_TOKEN": "ntn_O30335052127Ayvh2z1XVGY6OUu9006x93ye4Op6gsH8iV"
+      }
+    }
+  }
+}
